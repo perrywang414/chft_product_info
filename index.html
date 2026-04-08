@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>產品標準查詢系統 - 景紅食品科技有限公司</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --primary-color: #0d9488; /* Elegant Teal for a 'grand and simple' look */
+    --primary-hover: #0f766e;
+    --bg-color: #f8fafc;
+    --sidebar-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Sans TC', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app-container {
+    display: flex;
+    width: 100%;
+}
+
+.sidebar {
+    width: 320px;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.02);
+    z-index: 10;
+}
+
+.brand {
+    padding: 35px 20px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.logo-chft {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.logo-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 2px;
+}
+
+.product-list-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 0;
+}
+
+.search-box {
+    padding: 0 20px 15px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background-color: var(--bg-color);
+}
+
+.search-box input:focus {
+    outline: none;
+    background-color: white;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+}
+
+.list-title {
+    padding: 0 20px 10px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.product-list {
+    list-style: none;
+}
+
+.list-item {
+    padding: 16px 20px;
+    cursor: pointer;
+    font-size: 1.15rem;
+    color: var(--text-main);
+    border-left: 4px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.list-item:hover {
+    background-color: var(--bg-color);
+}
+
+.list-item.active {
+    background-color: #f0fdfa; /* Light teal bg */
+    border-left-color: var(--primary-color);
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-bar {
+    padding: 25px 40px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.actions {
+    display: flex;
+    gap: 15px;
+}
+
+.btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 1px;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    box-shadow: 0 4px 10px -2px rgba(13, 148, 136, 0.3);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px -2px rgba(13, 148, 136, 0.4);
+}
+
+.btn-outline {
+    background-color: white;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+
+.btn-outline:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background-color: #f0fdfa;
+}
+
+.btn-text {
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.btn-text:hover { color: var(--text-main); }
+
+.btn-danger {
+    background-color: white;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+.btn-danger:hover {
+    background-color: #fef2f2;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px -2px rgba(239, 68, 68, 0.2);
+}
+
+.display-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+}
+
+.empty-state {
+    color: var(--text-muted);
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    font-weight: 300;
+}
+
+.product-details {
+    width: 100%;
+    max-width: 1000px;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.product-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 50px;
+}
+
+.product-title {
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+}
+
+.stat-card {
+    background: white;
+    padding: 50px 30px;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px -15px rgba(0,0,0,0.06);
+    text-align: center;
+    border: 1px solid var(--border-color);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.stat-card:hover {  
+    transform: translateY(-10px); 
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,0.1);
+}
+
+.stat-label {
+    display: block;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    display: block;
+    font-size: 4rem;
+    font-weight: 300;
+    color: var(--primary-color);
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(30,30,30,0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(5px);
+}
+
+.modal {
+    background: white;
+    padding: 40px 50px;
+    border-radius: 20px;
+    width: 500px;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-title {
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 40px;
+}
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <h1 class="logo-chft">CHFT</h1>
+                <h2 class="logo-name">景紅食品科技有限公司</h2>
+            </div>
+            <div class="product-list-container">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="🔍 搜尋關鍵字 (如:鴨血)...">
+                </div>
+                <h3 class="list-title">產品清單</h3>
+                <ul id="product-list" class="product-list">
+                    <!-- Dynamic Product List -->
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="actions">
+                    <button class="btn btn-outline" onclick="document.getElementById('csvFileInput').click()">📥 匯入現有 CSV</button>
+                    <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+                    <button class="btn btn-primary" id="add-product-btn">➕ 新增產品數值</button>
+                    <button class="btn btn-outline" id="export-csv-btn">📤 匯出備份 CSV</button>
+                </div>
+            </header>
+
+            <div class="display-area" id="display-area">
+                <div class="empty-state" id="empty-state">
+                    請從左側選單選擇產品，或點擊上方「匯入現有 CSV」載入資料。
+                </div>
+                <!-- Dynamic Content -->
+                <div class="product-details" id="product-details" style="display: none;">
+                    <div class="product-header">
+                        <h2 class="product-title" id="display-title">-</h2>
+                        <button class="btn btn-danger" id="delete-product-btn">🗑️ 刪除產品</button>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">重量 (公克)</span>
+                            <span class="stat-value" id="display-weight">-</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">固形物重量 (公克)</span>
+                            <span class="stat-value" id="display-solid">-</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">空氣量 (%)</span>
+                            <span class="stat-value" id="display-air">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal-overlay" id="add-modal" style="display: none;">
+        <div class="modal">
+            <h3 class="modal-title">新增/編輯產品標準</h3>
+            <form id="add-form">
+                <div class="form-group">
+                    <label>產品名稱</label>
+                    <input type="text" id="input-name" placeholder="例如：新鴨血" required>
+                </div>
+                <div class="form-group">
+                    <label>重量</label>
+                    <input type="number" id="input-weight" placeholder="500" required>
+                </div>
+                <div class="form-group">
+                    <label>固形物重量</label>
+                    <input type="number" id="input-solid" placeholder="200" required>
+                </div>
+                <div class="form-group">
+                    <label>空氣量</label>
+                    <input type="number" id="input-air" step="0.1" placeholder="60" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-text" id="cancel-btn">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存資料</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+let products = [];
+let currentSelectedIndex = -1;
+
+// DOM Elements
+const searchInput = document.getElementById('search-input');
+const productListEl = document.getElementById('product-list');
+const emptyStateEl = document.getElementById('empty-state');
+const productDetailsEl = document.getElementById('product-details');
+const displayTitle = document.getElementById('display-title');
+const displayWeight = document.getElementById('display-weight');
+const displaySolid = document.getElementById('display-solid');
+const displayAir = document.getElementById('display-air');
+const deleteProductBtn = document.getElementById('delete-product-btn');
+
+const csvFileInput = document.getElementById('csvFileInput');
+const exportCsvBtn = document.getElementById('export-csv-btn');
+const addProductBtn = document.getElementById('add-product-btn');
+const addModal = document.getElementById('add-modal');
+const cancelBtn = document.getElementById('cancel-btn');
+const addForm = document.getElementById('add-form');
+
+// Initialization
+function init() {
+    const saved = localStorage.getItem('chft_products');
+    if (saved) {
+        try {
+            products = JSON.parse(saved);
+        } catch(e) { console.error('Error parsing localStorage', e); }
+    }
+    renderList();
+}
+
+function saveData() {
+    localStorage.setItem('chft_products', JSON.stringify(products));
+    renderList();
+}
+
+// Rendering
+function renderList(selectedIndex = -1) {
+    productListEl.innerHTML = '';
+    
+    if(products.length === 0) {
+        emptyStateEl.style.display = 'block';
+        productDetailsEl.style.display = 'none';
+        return;
+    }
+
+    const filterText = searchInput.value.toLowerCase();
+    let matchCount = 0;
+    
+    products.forEach((p, index) => {
+        if(p.name.toLowerCase().includes(filterText)) {
+            matchCount++;
+            const li = document.createElement('li');
+            li.className = 'list-item';
+            if(index === selectedIndex) li.classList.add('active');
+            li.textContent = p.name;
+            li.onclick = () => selectProduct(index);
+            productListEl.appendChild(li);
+        }
+    });
+
+    if(matchCount === 0 && filterText !== '') {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        li.style.color = 'var(--text-muted)';
+        li.style.cursor = 'default';
+        li.textContent = '找不到符合的產品';
+        productListEl.appendChild(li);
+    }
+}
+
+function selectProduct(index) {
+    const prod = products[index];
+    if(!prod) return;
+    
+    currentSelectedIndex = index;
+    
+    // UI Updates
+    document.querySelectorAll('.list-item').forEach((li, idx) => {
+        if(idx === index) li.classList.add('active');
+        else li.classList.remove('active');
+    });
+
+    emptyStateEl.style.display = 'none';
+    
+    // Reset animation
+    productDetailsEl.style.animation = 'none';
+    productDetailsEl.offsetHeight; /* trigger reflow */
+    productDetailsEl.style.animation = null; 
+    
+    productDetailsEl.style.display = 'block';
+
+    displayTitle.textContent = prod.name;
+    displayWeight.textContent = prod.weight;
+    displaySolid.textContent = prod.solid;
+    displayAir.textContent = prod.air;
+}
+
+// CSV Handlers
+csvFileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        const text = evt.target.result;
+        parseCSV(text);
+    };
+    reader.readAsText(file);
+});
+
+function parseCSV(csvText) {
+    const lines = csvText.trim().split('\n');
+    if(lines.length < 2) {
+        alert("匯入失敗：CSV 檔案格式可能有誤或沒有內容");
+        return;
+    }
+    
+    let newProducts = [];
+    for(let i=1; i<lines.length; i++){
+        const row = lines[i].trim();
+        if(row === '') continue;
+        
+        const parts = row.split(',');
+        // We expect at least products matching "產品,重量,固形物重量,空氣量"
+        if(parts.length >= 4) {
+            newProducts.push({
+                name: parts[0].trim(),
+                weight: parts[1].trim(),
+                solid: parts[2].trim(),
+                air: parts[3].trim()
+            });
+        }
+    }
+    
+    // Merge into local, overwriting matching products
+    newProducts.forEach(np => {
+        const existing = products.find(p => p.name === np.name);
+        if(existing) {
+            existing.weight = np.weight;
+            existing.solid = np.solid;
+            existing.air = np.air;
+        } else {
+            products.push(np);
+        }
+    });
+
+    saveData();
+    csvFileInput.value = ''; // reset file input
+    alert('✅ CSV 匯入成功！現在資料已妥善儲存到您的瀏覽器中。');
+    
+    if(products.length > 0) {
+        selectProduct(0);
+    }
+}
+
+exportCsvBtn.addEventListener('click', () => {
+    if(products.length === 0) {
+        alert('沒有資料可以匯出。');
+        return;
+    }
+    // Include BOM for Excel UTF-8 display correctly
+    let csvContent = "\uFEFF"; 
+    csvContent += "產品,重量,固形物重量,空氣量\n";
+    products.forEach(p => {
+        csvContent += `${p.name},${p.weight},${p.solid},${p.air}\n`;
+    });
+    
+    // Create a Blob and generate a URL
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "CHFT產品標準_更新版.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+});
+
+// Modal Actions
+addProductBtn.addEventListener('click', () => {
+    addModal.style.display = 'flex';
+});
+
+cancelBtn.addEventListener('click', () => {
+    addModal.style.display = 'none';
+    addForm.reset();
+});
+
+addForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('input-name').value;
+    const weight = document.getElementById('input-weight').value;
+    const solid = document.getElementById('input-solid').value;
+    const air = document.getElementById('input-air').value;
+
+    const existingIndex = products.findIndex(p => p.name === name);
+    if(existingIndex >= 0) {
+        // Update
+        products[existingIndex] = {name, weight, solid, air};
+    } else {
+        // Add new
+        products.push({name, weight, solid, air});
+    }
+
+    saveData();
+    addModal.style.display = 'none';
+    addForm.reset();
+    
+    alert(`產品「${name}」已儲存！`);
+    
+    // Auto select the newly added product
+    const targetIndex = products.findIndex(p => p.name === name);
+    selectProduct(targetIndex);
+});
+
+// Search Handler
+searchInput.addEventListener('input', () => {
+    renderList();
+});
+
+// Delete Handler
+deleteProductBtn.addEventListener('click', () => {
+    if (currentSelectedIndex === -1) return;
+    
+    const prod = products[currentSelectedIndex];
+    if(confirm(`確定要刪除產品「${prod.name}」嗎？`)) {
+        products.splice(currentSelectedIndex, 1);
+        saveData();
+        currentSelectedIndex = -1;
+        productDetailsEl.style.display = 'none';
+        emptyStateEl.style.display = 'block';
+        alert(`產品「${prod.name}」已刪除！`);
+        
+        // Remove active class from lists
+        document.querySelectorAll('.list-item').forEach(li => li.classList.remove('active'));
+    }
+});
+
+init();
+    </script>
+</body>
+</html>
